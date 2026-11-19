@@ -219,11 +219,10 @@ export class JiraClient {
       )}" --limit ${maxResults} --json`
     )
     const result = JSON.parse(stdout)
+    // acli returns a bare array of issues, not { issues, total }
+    const issues = Array.isArray(result) ? result : result.issues || []
 
-    return {
-      issues: result.issues || [],
-      total: result.total || 0,
-    }
+    return { issues, total: issues.length }
   }
 
   async _searchTicketsViaBasicAuth(jql, maxResults) {
@@ -294,6 +293,56 @@ export class JiraClient {
         ", "
       )}`
     )
+  }
+
+  async getTicketHistory(ticketKey) {
+    this._checkConfigured()
+    if (!this.hasBasicAuth) {
+      throw new Error("get_ticket_history needs JIRA_EMAIL and JIRA_API_TOKEN.")
+    }
+
+    const { data: issue } = await this.axiosClient.get(
+      `/rest/api/3/issue/${ticketKey}`,
+      { params: { fields: "summary,status,assignee,issuetype,parent,created" } }
+    )
+
+    const history = []
+    for (let startAt = 0; ; ) {
+      const { data } = await this.axiosClient.get(
+        `/rest/api/3/issue/${ticketKey}/changelog`,
+        { params: { startAt, maxResults: 100 } }
+      )
+      for (const entry of data.values) {
+        for (const item of entry.items) {
+          if (item.field !== "status" && item.field !== "assignee") continue
+          history.push({
+            created: entry.created,
+            field: item.field,
+            from: item.from,
+            fromString: item.fromString,
+            to: item.to,
+            toString: item.toString,
+          })
+        }
+      }
+      startAt += data.values.length
+      if (data.isLast || data.values.length === 0 || startAt >= data.total) break
+    }
+
+    const f = issue.fields
+    return {
+      key: issue.key,
+      summary: f.summary,
+      issuetype: f.issuetype?.name,
+      subtask: !!f.issuetype?.subtask,
+      parent: f.parent ? { key: f.parent.key, summary: f.parent.fields?.summary } : null,
+      created: f.created,
+      status: f.status?.name,
+      assignee: f.assignee
+        ? { accountId: f.assignee.accountId, displayName: f.assignee.displayName }
+        : null,
+      history,
+    }
   }
 
   async getBoardIssues(boardId, sprintId) {

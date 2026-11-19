@@ -15,6 +15,22 @@ export const tools = [
     },
   },
   {
+    name: "get_ticket_history",
+    annotations: { readOnlyHint: true },
+    description:
+      "Get a ticket's status and assignee change history, plus its parent, type and current status/assignee",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticket_key: {
+          type: "string",
+          description: "Jira ticket key (e.g., PAB-1234)",
+        },
+      },
+      required: ["ticket_key"],
+    },
+  },
+  {
     name: "search_tickets_jql",
     annotations: { readOnlyHint: true },
     description: "Search for Jira tickets using JQL (Jira Query Language)",

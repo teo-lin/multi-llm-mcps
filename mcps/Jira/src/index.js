@@ -43,6 +43,22 @@ async function callTool(request) {
         }
       }
 
+      case "get_ticket_history": {
+        const history = await jiraClient.getTicketHistory(args.ticket_key)
+        return {
+          content: [
+            {
+              type: "text",
+              text: `•••••••••••• MCP.Jira: get_ticket_history ••••••••••••\n${JSON.stringify(
+                history,
+                null,
+                2
+              )}`,
+            },
+          ],
+        }
+      }
+
       case "search_tickets_jql": {
         const results = await jiraClient.searchTickets(
           args.jql,
