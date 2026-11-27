@@ -9,7 +9,6 @@ MCP_SERVERS=(
   "mysql:MySQL:@teolin/mcp-local-mysql:7341"
   "jira:Jira:@teolin/mcp-jira:7342"
   "github:GitHub:@teolin/mcp-github:7343"
-  "code-review:CodeReview:@teolin/code-review-agent:7344"
   "atlassian:Atlassian:@teolin/mcp-atlassian:7345"
   "cloudwatch:CloudWatch:@teolin/mcp-cloudwatch-logs:7346"
   "azuread:AzureAD:@teolin/mcp-azure-ad:7347"
@@ -22,6 +21,7 @@ MCP_SERVERS=(
 MCP_DISABLED=(
   "kafdrop:Kafdrop"
   "msk:MSK"
+  "code-review:CodeReview"
 )
 
 mcp_names() {
