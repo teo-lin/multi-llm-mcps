@@ -1,0 +1,19 @@
+scripts/servers.sh
+  s_abb4e2af74cfdc::t_6030c1510f6141 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dc5b9f6e42c6934b17c7c7bd46dd1f02a378a003",
+  "prompts": {},
+  "sessions": {
+    "s_abb4e2af74cfdc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26afeb70-428d-43f8-ab05-5a348b0643c5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "teolin <teolin@gmail.com>"
+    }
+  }
+}
