@@ -232,22 +232,34 @@ export class JiraClient {
       )
     }
 
-    const response = await this.axiosClient.post("/rest/api/3/search", {
-      jql,
-      maxResults,
-      fields: [
-        "summary",
-        "status",
-        "assignee",
-        "reporter",
-        "priority",
-        "issuetype",
-        "created",
-        "updated",
-        "description",
-      ],
-    })
-    return response.data
+    const issues = []
+    let nextPageToken
+    let isLast = false
+    // Jira caps each page and can return fewer issues than asked, so follow the token.
+    while (!isLast && issues.length < maxResults) {
+      const { data } = await this.axiosClient.post("/rest/api/3/search/jql", {
+        jql,
+        maxResults: maxResults - issues.length,
+        nextPageToken,
+        fields: [
+          "summary",
+          "status",
+          "assignee",
+          "reporter",
+          "priority",
+          "issuetype",
+          "created",
+          "updated",
+          "description",
+        ],
+      })
+      issues.push(...data.issues)
+      nextPageToken = data.nextPageToken
+      isLast = !nextPageToken
+    }
+
+    // The endpoint gives no overall total; isLast: false means more tickets match.
+    return { issues, total: issues.length, isLast }
   }
 
   async searchTickets(jql, maxResults = 50) {
